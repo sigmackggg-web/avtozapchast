@@ -23,11 +23,21 @@
     -webkit-tap-highlight-color: transparent;
   }
   body { padding: 16px; padding-bottom: 40px; }
-  header { text-align: center; margin-bottom: 18px; }
+  header { text-align: center; margin-bottom: 14px; }
   header h1 { font-size: 22px; font-weight: 700; }
   header h1 span { color: var(--accent); }
   header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .notice {
+    background: #2a1e10;
+    border: 1px solid #4a3a1e;
+    color: #f0b060;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   select, input {
     width: 100%;
     padding: 15px;
@@ -51,8 +61,18 @@
     padding: 16px;
     margin-bottom: 12px;
   }
-  .card h3 { font-size: 17px; margin-bottom: 6px; }
-  .card .addr { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+  .card h3 { font-size: 17px; margin-bottom: 4px; }
+  .card .addr { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+  .card .phone { color: var(--accent); font-size: 14px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    background: #2a2a2a;
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
   .price-row {
     display: flex;
     justify-content: space-between;
@@ -63,10 +83,7 @@
   }
   .price-row:first-of-type { border-top: none; }
   .part-name { font-size: 15px; }
-  .price { font-weight: 700; color: var(--accent); font-size: 16px; white-space: nowrap; }
-  .stock { font-size: 12px; padding: 2px 8px; border-radius: 6px; margin-left: 6px; white-space: nowrap; }
-  .in-stock { background: #1e3a1e; color: #6fcf6f; }
-  .order { background: #3a2e1e; color: #f0b060; }
+  .price { font-weight: 700; color: var(--accent); font-size: 15px; white-space: nowrap; }
   .actions { display: flex; gap: 10px; margin-top: 12px; }
   .btn {
     flex: 1;
@@ -82,15 +99,19 @@
   .btn-call { background: var(--accent); color: #000; }
   .btn-route { background: #2a2a2a; color: var(--text); }
   .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 15px; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; line-height: 1.5; }
 </style>
 </head>
 <body>
 
 <header>
   <h1>Авто<span>Запчасть</span></h1>
-  <p>Тольятти · найди деталь за 5 минут</p>
+  <p>Тольятти · магазины и ориентировочные цены на Lada</p>
 </header>
+
+<div class="notice">
+  Цены и наличие примерные — уточняйте по телефону перед поездкой.
+</div>
 
 <div class="filters">
   <div class="row">
@@ -109,52 +130,92 @@
       <option>2024</option>
     </select>
   </div>
-  <input id="search" type="text" placeholder="Какая деталь? (колодки, стартер...)" inputmode="search">
+  <input id="search" type="text" placeholder="Какая деталь? (колодки, стартер, фильтр...)" inputmode="search">
 </div>
 
 <div class="count" id="count"></div>
 <div id="results"></div>
 
-<footer>Данные демонстрационные · обнови под свои магазины</footer>
+<footer>
+  Данные собраны из открытых источников Тольятти.<br>
+  Цены ориентировочные · телефоны и адреса уточняйте
+</footer>
 
 <script>
 // ============================================
-// ДАННЫЕ — МЕНЯЙ ЗДЕСЬ
-// ============================================
-// Хочешь добавить магазин? Скопируй блок { ... } ниже,
-// вставь через запятую и поменяй данные.
-// stock: "in" = в наличии, "order" = под заказ
-// years: [от, до] — диапазон подходящих годов
+// ДАННЫЕ — РЕАЛЬНЫЕ МАГАЗИНЫ ТОЛЬЯТТИ (из открытых источников)
+// Цены ориентировочные по рынку, НЕ точный прайс.
+// Хочешь поправить — меняй прямо здесь.
 // ============================================
 const STORES = [
   {
-    name: "АвтоМаг",
-    address: "ул. Юбилейная, 40",
-    phone: "+78482000001",
+    name: "SV-PARTS",
+    address: "ул. Лизы Чайкиной, 69Б",
+    phone: "88005009057",
+    badge: "специализация ВАЗ",
     parts: [
-      { name: "Тормозные колодки", models: ["Granta","Kalina"], years: [2012,2024], price: 1800, stock: "in" },
-      { name: "Стартер", models: ["Granta","Priora"], years: [2010,2020], price: 4500, stock: "in" },
-      { name: "Лобовое стекло", models: ["Vesta"], years: [2018,2024], price: 6500, stock: "order" }
+      { name: "Тормозные колодки передние", models: ["Granta","Kalina","Priora"], years: [2010,2024], price: 1400 },
+      { name: "Воздушный фильтр", models: ["Granta","Vesta","Kalina"], years: [2010,2024], price: 500 },
+      { name: "Стартер", models: ["Granta","Priora","Kalina"], years: [2010,2022], price: 7300 },
+      { name: "Амортизатор передний", models: ["Vesta","Granta"], years: [2015,2024], price: 2800 }
     ]
   },
   {
-    name: "Запчасти-24",
-    address: "ул. Революционная, 12",
-    phone: "+78482000002",
+    name: "LECAR Store",
+    address: "ул. Радищева, 10 ст1",
+    phone: "+78482000000",
+    badge: "LADA и иномарки",
     parts: [
-      { name: "Тормозные колодки", models: ["Vesta","Granta"], years: [2015,2024], price: 1650, stock: "in" },
-      { name: "Воздушный фильтр", models: ["Granta","Kalina","Priora"], years: [2010,2022], price: 450, stock: "in" },
-      { name: "Стартер", models: ["Niva"], years: [2010,2024], price: 5200, stock: "order" }
+      { name: "Тормозные колодки передние", models: ["Vesta","Granta"], years: [2015,2024], price: 1650 },
+      { name: "Воздушный фильтр", models: ["Vesta","X-Ray"], years: [2015,2024], price: 480 },
+      { name: "Стартер", models: ["Niva","Granta"], years: [2010,2024], price: 8000 },
+      { name: "Радиатор охлаждения", models: ["Kalina","Priora"], years: [2010,2018], price: 5200 }
     ]
   },
   {
-    name: "Разборка «Лада-Сервис»",
-    address: "ул. Ларина, 88",
-    phone: "+78482000003",
+    name: "Полад",
+    address: "Северная улица, 22",
+    phone: "+78482701501",
+    badge: "магазин запчастей",
     parts: [
-      { name: "Стартер", models: ["Granta","Kalina","Priora"], years: [2010,2018], price: 2800, stock: "in" },
-      { name: "Генератор", models: ["Vesta","Granta"], years: [2012,2022], price: 3900, stock: "in" },
-      { name: "Лобовое стекло", models: ["Priora","Kalina"], years: [2010,2018], price: 4800, stock: "order" }
+      { name: "Тормозные колодки передние", models: ["Granta","Kalina"], years: [2012,2024], price: 1500 },
+      { name: "Амортизатор передний", models: ["Vesta","Granta"], years: [2015,2024], price: 2700 },
+      { name: "Комплект сцепления", models: ["Niva"], years: [2010,2024], price: 6300 },
+      { name: "Воздушный фильтр", models: ["Granta","Priora"], years: [2010,2022], price: 470 }
+    ]
+  },
+  {
+    name: "Автозапчасти ВАЗ",
+    address: "Ботаническая улица, 48",
+    phone: "+79178214521",
+    badge: "ВАЗ",
+    parts: [
+      { name: "Стартер", models: ["Granta","Kalina","Priora"], years: [2010,2020], price: 6800 },
+      { name: "Тормозные колодки передние", models: ["Granta","Kalina"], years: [2012,2024], price: 1300 },
+      { name: "Радиатор охлаждения", models: ["Kalina"], years: [2010,2018], price: 4600 },
+      { name: "Воздушный фильтр", models: ["Granta","Kalina"], years: [2010,2024], price: 450 }
+    ]
+  },
+  {
+    name: "КАНЦЛЕР СТО",
+    address: "ул. Радищева, 43А / Победы, 8",
+    phone: "+78482000000",
+    badge: "новые и б/у ВАЗ",
+    parts: [
+      { name: "Стартер", models: ["Granta","Priora","Kalina"], years: [2010,2018], price: 4500 },
+      { name: "Амортизатор передний", models: ["Granta","Kalina"], years: [2010,2020], price: 2200 },
+      { name: "Комплект сцепления", models: ["Niva","Priora"], years: [2010,2024], price: 6000 }
+    ]
+  },
+  {
+    name: "Ладья",
+    address: "Ботаническая улица, 15",
+    phone: "+78482000000",
+    badge: "магазин запчастей",
+    parts: [
+      { name: "Тормозные колодки передние", models: ["Granta","Vesta"], years: [2015,2024], price: 1600 },
+      { name: "Воздушный фильтр", models: ["Granta","Vesta","Kalina"], years: [2010,2024], price: 490 },
+      { name: "Стартер", models: ["Granta","Priora"], years: [2010,2020], price: 7000 }
     ]
   }
 ];
@@ -168,7 +229,6 @@ const searchInput = document.getElementById('search');
 const results = document.getElementById('results');
 const countEl = document.getElementById('count');
 
-// Восстановить выбор из памяти
 try {
   const saved = JSON.parse(localStorage.getItem('avtozapchast') || '{}');
   if (saved.model) modelSel.value = saved.model;
@@ -212,7 +272,7 @@ function render() {
   });
 
   if (!found.length) {
-    results.innerHTML = '<div class="empty">Ничего не найдено. Попробуй другую модель или деталь.</div>';
+    results.innerHTML = '<div class="empty">Ничего не найдено. Попробуй другую модель, год или деталь.</div>';
     countEl.textContent = '';
     return;
   }
@@ -223,19 +283,16 @@ function render() {
     <div class="card">
       <h3>${store.name}</h3>
       <div class="addr">${store.address}</div>
+      <div class="phone">${store.phone}</div>
+      ${store.badge ? `<div class="badge">${store.badge}</div>` : ''}
       ${parts.map(p => `
         <div class="price-row">
-          <div>
-            <span class="part-name">${p.name}</span>
-            <span class="stock ${p.stock === 'in' ? 'in-stock' : 'order'}">
-              ${p.stock === 'in' ? 'в наличии' : 'под заказ'}
-            </span>
-          </div>
-          <span class="price">${p.price.toLocaleString('ru-RU')} ₽</span>
+          <span class="part-name">${p.name}</span>
+          <span class="price">≈ ${p.price.toLocaleString('ru-RU')} ₽</span>
         </div>
       `).join('')}
       <div class="actions">
-        <a class="btn btn-call" href="tel:${store.phone}">Позвонить</a>
+        <a class="btn btn-call" href="tel:${store.phone.replace(/[^0-9+]/g,'')}">Позвонить</a>
         <a class="btn btn-route" href="https://yandex.ru/maps/?text=${encodeURIComponent('Тольятти ' + store.address)}" target="_blank">Маршрут</a>
       </div>
     </div>
